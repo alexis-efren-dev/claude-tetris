@@ -120,7 +120,8 @@ kbd {
   align-items: center;
 }
 
-#overlay-title {
+#overlay-title,
+.start-title {
   font-size: 28px;
   font-weight: 800;
   letter-spacing: 4px;
@@ -133,7 +134,8 @@ kbd {
   color: #7aa2f7;
 }
 
-#restart-btn {
+#restart-btn,
+#play-btn {
   margin-top: 8px;
   background: #7aa2f7;
   color: #0f0f17;
@@ -147,6 +149,107 @@ kbd {
   transition: background 0.15s;
 }
 
-#restart-btn:hover {
+#restart-btn:hover,
+#play-btn:hover {
   background: #9bbdff;
+}
+
+/* ---- Récords ---- */
+.records-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.records-panel.hidden,
+#record-msg.hidden,
+#record-form.hidden {
+  display: none;
+}
+
+.records {
+  width: 240px;
+  font-size: 13px;
+}
+
+.records-title {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #8888a8;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.records-list {
+  list-style: none;
+}
+
+.records-list li {
+  display: flex;
+  gap: 8px;
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.records-list li.highlight {
+  background: #ffd54f;
+  color: #0f0f17;
+  font-weight: 700;
+}
+
+.records-name {
+  flex: 1;
+  text-align: left;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.records-score {
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.records-stats {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #9999b0;
+}
+
+#record-msg {
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffd54f;
+}
+
+#record-form {
+  display: flex;
+  gap: 8px;
+}
+
+#player-name {
+  width: 140px;
+  background: #1a1a25;
+  border: 1px solid #3a3a5a;
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: #e0e0e0;
+  font: inherit;
+  font-size: 13px;
+}
+
+#record-form button,
+.reset-records {
+  background: #22223a;
+  border: 1px solid #3a3a5a;
+  border-radius: 6px;
+  padding: 6px 12px;
+  color: #e0e0e0;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+#record-form button:hover,
+.reset-records:hover {
+  background: #3a3a5a;
 }
