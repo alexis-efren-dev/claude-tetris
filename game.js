@@ -39,8 +39,17 @@ const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
+const startScreen = document.getElementById('start-screen');
+const startRecords = document.getElementById('start-records');
+const playBtn = document.getElementById('play-btn');
+const gameOverPanel = document.getElementById('gameover-panel');
+const gameOverRecords = document.getElementById('gameover-records');
+const recordMsg = document.getElementById('record-msg');
+const recordForm = document.getElementById('record-form');
+const nameInput = document.getElementById('player-name');
 
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
+let combo, pendingScore;
 
 function createBoard() {
   return Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
@@ -137,7 +146,10 @@ function softDrop() {
 
 function lockPiece() {
   merge();
+  const linesBefore = lines;
   clearLines();
+  combo = lines > linesBefore ? combo + 1 : 0;
+  Records.saveProgress(combo, lines);
   spawn();
 }
 
@@ -218,12 +230,40 @@ function drawNext() {
       drawBlock(nextCtx, offX + c, offY + r, shape[r][c], NB);
 }
 
+function showGameOverRecords() {
+  pendingScore = Records.qualifies(score) ? score : null;
+  recordMsg.classList.toggle('hidden', pendingScore === null);
+  recordForm.classList.toggle('hidden', pendingScore === null);
+  nameInput.value = '';
+  Records.render(gameOverRecords);
+  gameOverPanel.classList.remove('hidden');
+}
+
+function saveRecord(e) {
+  e.preventDefault();
+  if (pendingScore === null) return;
+  const rank = Records.addScore(nameInput.value, pendingScore);
+  pendingScore = null;
+  recordForm.classList.add('hidden');
+  Records.render(gameOverRecords, rank);
+}
+
+function resetRecords() {
+  if (!confirm('¿Borrar todos los récords?')) return;
+  Records.reset();
+  Records.render(startRecords);
+  Records.render(gameOverRecords);
+}
+
 function endGame() {
+  if (gameOver) return;
   gameOver = true;
   cancelAnimationFrame(animId);
   overlayTitle.textContent = 'GAME OVER';
   overlayScore.textContent = `Puntuación: ${score.toLocaleString()}`;
   overlay.classList.remove('hidden');
+  showGameOverRecords();
+  if (pendingScore !== null) nameInput.focus();
 }
 
 function togglePause() {
@@ -253,7 +293,7 @@ function loop(ts) {
     }
   }
   draw();
-  animId = requestAnimationFrame(loop);
+  if (!gameOver) animId = requestAnimationFrame(loop);
 }
 
 function init() {
@@ -263,6 +303,9 @@ function init() {
   level = 1;
   paused = false;
   gameOver = false;
+  combo = 0;
+  pendingScore = null;
+  gameOverPanel.classList.add('hidden');
   dropInterval = 1000;
   dropAccum = 0;
   lastTime = performance.now();
@@ -275,6 +318,7 @@ function init() {
 }
 
 document.addEventListener('keydown', e => {
+  if (!board) return; // todavía en la pantalla de inicio
   if (e.code === 'KeyP') { togglePause(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
@@ -300,5 +344,18 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+playBtn.addEventListener('click', () => {
+  startScreen.classList.add('hidden');
+  init();
+});
+recordForm.addEventListener('submit', saveRecord);
+// Lo que se escribe en el nombre no debe llegar a los controles del juego.
+nameInput.addEventListener('keydown', e => {
+  e.stopPropagation();
+  // Teclas de juego que siguen pulsadas al terminar la partida no deben rellenar el campo.
+  const heldGameKey = e.repeat && ['Space', 'KeyX', 'KeyP'].includes(e.code);
+  if (heldGameKey || (e.code === 'Space' && !nameInput.value)) e.preventDefault();
+});
+document.querySelectorAll('.reset-records').forEach(btn => btn.addEventListener('click', resetRecords));
 
-init();
+Records.render(startRecords);
